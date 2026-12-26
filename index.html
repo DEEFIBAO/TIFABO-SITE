@@ -32,7 +32,7 @@ body{font-family:Helvetica,Arial,sans-serif;background:var(--td);color:#b8ccd6;d
 
 /* ── PAGE CONTAINER: only one page visible at a time ── */
 #pages{flex:1;overflow:hidden;position:relative;}
-.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;overscroll-behavior-y:contain;}
 .page.active{display:block;}
 
 /* ── COMMON ── */
@@ -67,7 +67,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:#263038;b
 
 /* ── PORTFOLIO ── */
 .port-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--tb);}
-.pcrd{background:var(--ts);padding:1.5rem;cursor:pointer;border-radius:14px;border:1px solid var(--tb);position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;transition:background .22s cubic-bezier(.4,0,.2,1),border-color .22s,transform .3s cubic-bezier(.34,1.3,.64,1),box-shadow .3s cubic-bezier(.34,1.3,.64,1);will-change:transform;}
+.pcrd{background:var(--ts);padding:1.5rem;cursor:pointer;border-radius:14px;border:1px solid var(--tb);position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;transition:background .22s cubic-bezier(.4,0,.2,1),border-color .22s,transform .3s cubic-bezier(.34,1.3,.64,1),box-shadow .3s cubic-bezier(.34,1.3,.64,1);}
+@media(hover:hover) and (pointer:fine){.pcrd{will-change:transform;}}
 .pcrd:hover{background:var(--tpn);border-color:rgba(157,181,197,.22);transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.3);}
 .pcrd:active{transform:translateY(-1px) scale(.995);}
 .pcrd::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tp);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.4,0,.2,1);border-radius:14px 14px 0 0;}
@@ -244,7 +245,6 @@ canvas{max-height:180px;}
   min-height:44vh;
   display:flex;flex-direction:column;justify-content:center;
   transition:min-height .55s var(--ease),padding .55s var(--ease);
-  will-change:min-height;
 }
 #port-hero #portfolio-title{font-size:min(var(--hero-title-size,2.4rem),13vw);color:var(--hero-title-color,#d0e2ec);transition:font-size .55s var(--ease),letter-spacing .55s var(--ease),color .3s var(--ease);}
 #port-hero #portfolio-subtitle,#port-hero .stag{transition:opacity .4s var(--ease);}
@@ -278,7 +278,6 @@ canvas{max-height:180px;}
     var(--td);
   transition:min-height .55s var(--ease),padding .55s var(--ease),
              opacity .6s var(--ease),transform .6s var(--ease);
-  will-change:min-height;
 }
 #port-desc-inner{max-width:760px;width:100%;}
 #port-desc #port-desc-title{
@@ -314,6 +313,120 @@ canvas{max-height:180px;}
   #port-desc.desc-armed{opacity:1;transform:none;}
 }
 
+/* ══ SCREEN-SIZED SECTIONS ══════════════════════════════════════════════════
+   Hero, About me and Projects+CV each fill one screen. Snapping is for mouse
+   wheels only; on touch it fights the finger, so phones scroll freely. */
+.vsec{min-height:var(--vsec-h,100%);position:relative;}
+
+@media (pointer:fine) and (min-width:901px){
+  #page-portfolio{scroll-snap-type:y mandatory;}
+  .vsec{scroll-snap-align:start;scroll-snap-stop:always;}
+  #port-tail{scroll-snap-align:start;}
+}
+
+/* The compact/expand animations are gone. They changed min-height on scroll,
+   which relaid out everything below them every time the direction changed —
+   that was the bouncing. Nothing on this page animates layout any more. */
+#port-hero,#port-desc{transition:none!important;}
+#port-hero.hero-compact,#port-desc.desc-compact{min-height:100%;padding:inherit;}
+
+/* ── Hero ───────────────────────────────────────────────────────────────── */
+/* These need the id, because the element's own id rule already sets a height
+   and an id always beats a class. */
+#port-hero.vsec{min-height:100%;}
+#port-desc.vsec{min-height:100%;}
+#port-hero{display:flex;flex-direction:column;border-bottom:1px solid var(--tb);padding:0!important;}
+#port-hero-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:2rem;text-align:center;}
+#port-hero.has-bg #port-hero-inner{
+  background:radial-gradient(62% 48% at 50% 50%,rgba(8,11,13,.78) 0%,rgba(8,11,13,0) 76%);}
+#port-hero #notice-board-wrap{position:relative;z-index:2;flex-shrink:0;
+  border-top:1px solid rgba(157,181,197,.14);border-bottom:0;
+  background:rgba(10,13,15,.72);-webkit-backdrop-filter:none;backdrop-filter:none;}
+
+/* ── About me ───────────────────────────────────────────────────────────── */
+#port-desc{display:flex;flex-direction:column;justify-content:center;align-items:center;}
+
+/* ── Projects + CV on one screen ────────────────────────────────────────── */
+#sec-work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:1.75rem;padding:1.4rem 2rem 1.8rem;align-items:stretch;
+  border-bottom:1px solid var(--tb);overflow:visible;
+  height:100%;max-height:100%;}
+
+/* The CV column fills the height it is given and the page scales to fit,
+   instead of the section growing past the screen. */
+#work-right > *{display:flex;flex-direction:column;min-height:0;flex:1;}
+#work-right #cv-preview-card{flex:1;min-height:0;align-items:center;justify-content:center;}
+#work-right #cv-preview-img-wrap{height:100%;min-height:0;}
+#work-right #cv-preview-img-wrap img,
+#work-right #cv-preview-img-wrap canvas{
+  max-height:100%;max-width:100%;width:auto!important;height:auto;object-fit:contain;}
+#work-right #cv-pagebar,#work-right #cv-pagelabel,
+#work-right #cv-docs-strip,#work-right .stag{flex:0 0 auto;}
+#work-left,#work-right{display:flex;flex-direction:column;min-height:0;min-width:0;}
+#work-right{overflow:visible;isolation:isolate;}
+#sec-work #port-filter-bar{padding:0 0 .8rem!important;border-bottom:1px solid var(--tb);flex-shrink:0;}
+#sec-work #port-scroll-wrap{flex:1;min-height:0;position:relative;overflow:hidden;}
+#sec-work #port-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1rem!important;padding:1rem .15rem 2.2rem!important;align-content:start;
+  height:100%;overflow-y:auto!important;overflow-x:hidden!important;
+  flex-wrap:initial!important;scrollbar-width:none;overscroll-behavior:contain;}
+#sec-work #port-grid::-webkit-scrollbar{display:none;}
+#sec-work #port-grid{grid-auto-rows:max-content;}
+#sec-work #port-grid .pcrd{min-width:0!important;max-width:none!important;flex-shrink:1!important;
+  height:auto!important;align-self:start;}
+/* Two columns in half the width means a smaller thumbnail and a trimmed
+   blurb, so every card shows its title and its link rather than being cut. */
+#sec-work #port-grid .port-img{height:128px!important;max-height:128px!important;}
+#sec-work #port-grid .pdesc{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
+  overflow:hidden;flex:0 1 auto;}
+@media (max-width:900px){
+  #sec-work #port-grid .port-img{height:150px!important;max-height:150px!important;}
+  #sec-work #port-grid .pdesc{-webkit-line-clamp:3;}
+}
+#sec-work #port-scroll-wrap::after{content:'';position:absolute;left:0;right:0;bottom:0;
+  height:42px;background:linear-gradient(to bottom,rgba(15,18,20,0),var(--td));pointer-events:none;}
+
+/* ── CV: hovering lifts the page you are looking at, nothing else ───────── */
+#work-right #cv-preview-card{transform-origin:center center;
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease);}
+@media (hover:hover) and (pointer:fine){
+  #work-right #cv-preview-card:hover{transform:scale(1.14);
+    box-shadow:0 26px 70px rgba(0,0,0,.65);z-index:40;}
+}
+
+/* ── Zoom control on every project image ────────────────────────────────── */
+.port-img-box{position:relative;margin-bottom:.75rem;}
+.port-img-box .port-img{margin-bottom:0!important;}
+.port-zoom{position:absolute;bottom:7px;right:7px;width:26px;height:26px;border-radius:7px;
+  border:1px solid rgba(157,181,197,.25);background:rgba(10,13,15,.78);color:var(--tp);
+  cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-size:10px;
+  opacity:0;transition:opacity .2s var(--ease),transform .2s var(--ease);transform:translateY(4px);}
+.pcrd:hover .port-zoom,.port-zoom:focus-visible{opacity:1;transform:none;}
+@media (hover:none){.port-zoom{opacity:1;transform:none;}}
+
+/* ── Lightbox with real zoom ────────────────────────────────────────────── */
+.lb-btn{width:32px;height:32px;border-radius:8px;border:1px solid rgba(157,181,197,.22);
+  background:rgba(16,20,23,.9);color:var(--tp);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;font-size:12px;transition:border-color .2s;}
+.lb-btn:hover{border-color:var(--tp);}
+
+/* ── Phone: projects on one screen, CV on the next ──────────────────────── */
+@media (max-width:900px){
+  #sec-work{display:block;min-height:0;padding:1rem 1.1rem 1.4rem;}
+  #sec-work{height:auto;max-height:none;}
+  #work-left{height:var(--vsec-h,100%);min-height:var(--vsec-h,100%);}
+  #work-right{height:var(--vsec-h,100%);min-height:var(--vsec-h,100%);padding-top:1.4rem;}
+  #sec-work #port-grid{grid-template-columns:minmax(0,1fr)!important;}
+  #port-hero-inner{padding:1.5rem 1.1rem;}
+  #port-hero #notice-board-wrap{padding:.5rem 1.1rem!important;}
+}
+@media (prefers-reduced-motion:reduce){
+  #work-right #cv-preview-card:hover{transform:none;}
+}
+
+
 /* ── Mobile interaction fixes ── */
 @media(max-width:600px){
   /* Touch targets min 40px */
@@ -322,7 +435,7 @@ canvas{max-height:180px;}
   #edit-site-btn{min-height:34px;padding:.4rem .7rem!important;}
   /* Modals fill screen properly, scroll internally */
   .modal{padding:1rem!important;align-items:flex-start!important;overflow-y:auto!important;
-    -webkit-overflow-scrolling:touch;}
+}
   .modal-box{max-height:none!important;width:100%!important;margin:1rem 0!important;}
   #cv-expand-modal{padding:.75rem!important;align-items:flex-start!important;}
   #cv-expand-modal>div{max-width:100%!important;padding:1rem!important;}
@@ -333,8 +446,7 @@ canvas{max-height:180px;}
   /* Inputs must be >=16px or iOS zooms the page on focus */
   input,textarea,select{font-size:16px!important;}
   /* Project strip: snap scrolling, momentum */
-  #port-grid{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-    scrollbar-width:none;}
+  #port-grid{scroll-snap-type:x mandatory;scrollbar-width:none;}
   #port-grid::-webkit-scrollbar{display:none;}
   .pcrd{scroll-snap-align:center;}
   /* Kill hover-lift on touch (sticks after tap) */
@@ -358,8 +470,22 @@ canvas{max-height:180px;}
   #cv-hover-overlay{opacity:1!important;position:static!important;background:none!important;padding:.6rem 0 0!important;}
 }
 
-/* Hero sticks to top of its scroll container so compact state stays visible */
-#port-hero{position:sticky;top:0;z-index:20;background-color:var(--td);}
+/* Touch devices: keep the motion, but spend far less time relaying out the
+   page mid-scroll. Long layout animations during momentum scrolling are what
+   let iOS leave stale paint behind. */
+@media(hover:none),(pointer:coarse){
+  #port-hero{transition:min-height .25s var(--ease),padding .25s var(--ease);}
+  #port-desc{transition:min-height .25s var(--ease),padding .25s var(--ease),
+             opacity .45s var(--ease),transform .45s var(--ease);}
+}
+
+/* The hero scrolls away with the page (the element carries an inline
+   position:relative, so it is not sticky). translateZ gives it a layer of its
+   own, so its background photo is composited rather than repainted on every
+   scroll frame. */
+#port-hero{z-index:20;background-color:var(--td);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;}
 #port-hero.hero-compact{box-shadow:0 4px 18px rgba(0,0,0,.35);}
 
 /* ── Admin panel: phone sizing ──────────────────────────────────────────── */
@@ -390,7 +516,6 @@ canvas{max-height:180px;}
     grid-template-columns:1fr!important;
     padding:.85rem .85rem 4rem!important;   /* bottom space so last card clears */
     gap:.85rem!important;
-    -webkit-overflow-scrolling:touch;
   }
   .admin-card{padding:.9rem!important;border-radius:12px!important;}
   /* Field pairs inside a card stack on phones */
@@ -472,7 +597,7 @@ canvas{max-height:180px;}
 
 <div class="page active" id="page-portfolio">
   <!-- Hero header — centered, large — background settable via admin -->
-  <div id="port-hero" style="padding: 2.5rem 2rem 1.25rem; text-align: center; border-bottom: 1px solid var(--tb); position: relative; background-size: cover; background-position: center center; transition: padding 0.45s cubic-bezier(0.4, 0, 0.2, 1), min-height 0.45s cubic-bezier(0.4, 0, 0.2, 1); background-image: url(&quot;assets/img-1.jpg&quot;);" class="">
+  <div id="port-hero" style="padding: 2.5rem 2rem 1.25rem; text-align: center; border-bottom: 1px solid var(--tb); position: relative; background-size: cover; background-position: center center; background-image: url(&quot;assets/img-1.jpg&quot;);" class="">
     <div id="port-hero-overlay" style="display: block; position: absolute; inset: 0px; background: rgba(15, 18, 20, 0.6); pointer-events: none;"></div>
     <div style="position:relative;z-index:1;">
       <div class="stag" id="port-hero-eyebrow" style="justify-content:center;margin-bottom:.5rem;">TIFABO — PORTFOLIO</div>
@@ -485,7 +610,7 @@ canvas{max-height:180px;}
   <div style="border-bottom:1px solid var(--tb);padding:.6rem 2rem;display:flex;align-items:center;gap:10px;background:var(--ts);overflow:hidden;" id="notice-board-wrap">
     <span style="font-size:8px;font-family:'DM Mono',monospace;color:var(--tp);letter-spacing:.12em;flex-shrink:0;">UPDATES</span>
     <div style="flex:1;overflow:hidden;" id="notice-outer">
-      <div id="notice-ticker" style="display: flex; gap: 24px; white-space: nowrap; transition: none; transform: translateX(-1511.5px);"><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Hi, feed that curiousity and search around!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Open for work!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Resume updated as of the 4th October 2026</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Im apart of the BCUCS(Birmingham City University Computing Society) as a a Technical Coordinator)</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/BuildYourScanner_Workshop1" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated BuildYourScanner_Workshop1 · 14d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/TIFABO-SITE" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated TIFABO-SITE · 7d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Hi, feed that curiousity and search around!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Open for work!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Resume updated as of the 4th October 2026</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Im apart of the BCUCS(Birmingham City University Computing Society) as a a Technical Coordinator)</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/BuildYourScanner_Workshop1" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated BuildYourScanner_Workshop1 · 14d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/TIFABO-SITE" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated TIFABO-SITE · 7d ago</a></div>
+      <div id="notice-ticker" style="display:flex;gap:24px;white-space:nowrap;"><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Hi, feed that curiousity and search around!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Open for work!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Resume updated as of the 4th October 2026</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Im apart of the BCUCS(Birmingham City University Computing Society) as a a Technical Coordinator)</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/BuildYourScanner_Workshop1" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated BuildYourScanner_Workshop1 · 14d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/TIFABO-SITE" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated TIFABO-SITE · 7d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Hi, feed that curiousity and search around!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Open for work!</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Resume updated as of the 4th October 2026</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;"><span style="color:var(--tp);margin-right:5px;">→</span>Im apart of the BCUCS(Birmingham City University Computing Society) as a a Technical Coordinator)</span><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/BuildYourScanner_Workshop1" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated BuildYourScanner_Workshop1 · 14d ago</a><span style="color:#1c2530;padding:0 10px;flex-shrink:0;">·</span><a href="https://github.com/DEEFIBAO/TIFABO-SITE" target="_blank" rel="noopener noreferrer" style="font-size:10px;font-family:'DM Mono',monospace;color:#507080;flex-shrink:0;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--tp)'" onmouseout="this.style.color='#507080'"><span style="color:var(--tp);margin-right:5px;">◆</span>Updated TIFABO-SITE · 7d ago</a></div>
     </div>
 
   </div>
@@ -506,7 +631,7 @@ canvas{max-height:180px;}
   <!-- Project grid with auto-scroll -->
   <div style="position:relative;overflow:hidden;" id="port-scroll-wrap">
     <div class="port-grid" id="port-grid" style="overflow-x:auto;flex-wrap:nowrap;display:flex;gap:1.25rem;padding:1.5rem 2rem;"><div class="pcrd fi" data-type="misc" style="min-width: 260px; max-width: 280px; flex-shrink: 0;"><span style="font-size:8px;font-family:'DM Mono',monospace;color:#263038;position:absolute;top:1rem;right:1rem;">01</span>
-      <img class="port-img" src="assets/src-1.png" alt="Welcome!" onclick="event.stopPropagation();openLightbox('assets/src-1.png')">
+      <img class="port-img" loading="lazy" decoding="async" src="assets/src-1.png" alt="Welcome!" onclick="event.stopPropagation();openLightbox('assets/src-1.png')">
       <div class="ptype">misc</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">Welcome!</div>
       <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">Hi guys, 
@@ -516,7 +641,7 @@ look around guys, feed your curiousity :)
 ps. it's "Tif- ahh- bo"...</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.65rem;"></div>
       <div style="display:flex;align-items:center;gap:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--tp);">View project <i class="fas fa-arrow-right" style="font-size:8px;"></i></div></div><div class="pcrd fi" data-type="networking" style="min-width: 260px; max-width: 280px; flex-shrink: 0;"><span style="font-size:8px;font-family:'DM Mono',monospace;color:#263038;position:absolute;top:1rem;right:1rem;">02</span>
-      <img class="port-img" src="assets/src-2.png" alt="CLI GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-2.png')">
+      <img class="port-img" loading="lazy" decoding="async" src="assets/src-2.png" alt="CLI GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-2.png')">
       <div class="ptype">networking</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">CLI GUIDE</div>
       <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">As of recent, i've created a tool to my site to aid in Layer 2 and 3 networking technologies command line interfaces. 
@@ -524,19 +649,19 @@ ps. it's "Tif- ahh- bo"...</div>
 The days of forgetting is now in the past! all to be done is just go through the many options till you find the desired command. check it out in the "tools" drop down bar!</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.65rem;"></div>
       <div style="display:flex;align-items:center;gap:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--tp);">View project <i class="fas fa-arrow-right" style="font-size:8px;"></i></div></div><div class="pcrd fi" data-type="cybersecurity" style="min-width: 260px; max-width: 280px; flex-shrink: 0;"><span style="font-size:8px;font-family:'DM Mono',monospace;color:#263038;position:absolute;top:1rem;right:1rem;">03</span>
-      <img class="port-img" src="assets/src-3.png" alt="ITIL GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-3.png')">
+      <img class="port-img" loading="lazy" decoding="async" src="assets/src-3.png" alt="ITIL GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-3.png')">
       <div class="ptype">cybersecurity</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">ITIL GUIDE</div>
       <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">My most effective way of understanding courses and practices is by a visual guide. With that said, I now hold a certificate in a ITIL foundational course.</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.65rem;"></div>
       <div style="display:flex;align-items:center;gap:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--tp);">View project <i class="fas fa-arrow-right" style="font-size:8px;"></i></div></div><div class="pcrd fi" data-type="networking" style="min-width: 260px; max-width: 280px; flex-shrink: 0;"><span style="font-size:8px;font-family:'DM Mono',monospace;color:#263038;position:absolute;top:1rem;right:1rem;">04</span>
-      <img class="port-img" src="assets/src-4.png" alt="Cisco Networking fundamentals GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-4.png')">
+      <img class="port-img" loading="lazy" decoding="async" src="assets/src-4.png" alt="Cisco Networking fundamentals GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-4.png')">
       <div class="ptype">networking</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">Cisco Networking fundamentals GUIDE</div>
       <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">for my CCNA 1 AND 2 certificate, I've created this poster to help assist me prepare for the tests and exams on the course. Posters has always been more useful to me as visually intaking information has helped me with my memory without the stress of cramming and trying to remember. This may also be for someone else, so im happy to post it up so others can potentially study with my material.</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.65rem;"></div>
       <div style="display:flex;align-items:center;gap:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--tp);">View project <i class="fas fa-arrow-right" style="font-size:8px;"></i></div></div><div class="pcrd fi" data-type="cybersecurity" style="min-width: 260px; max-width: 280px; flex-shrink: 0;"><span style="font-size:8px;font-family:'DM Mono',monospace;color:#263038;position:absolute;top:1rem;right:1rem;">05</span>
-      <img class="port-img" src="assets/src-5.png" alt="Digital Forensics GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-5.png')">
+      <img class="port-img" loading="lazy" decoding="async" src="assets/src-5.png" alt="Digital Forensics GUIDE" onclick="event.stopPropagation();openLightbox('assets/src-5.png')">
       <div class="ptype">cybersecurity</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">Digital Forensics GUIDE</div>
       <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">For the second year to university, I've shown interest in digital forensics as detective work has always seemed so satisfying to me. Especially when it goes my way...
@@ -613,8 +738,17 @@ So for an upcoming course i've prepared a poster that focuses on a summary to Di
   <!-- Notice board settings modal -->
 
 <!-- Image lightbox -->
-<div id="img-lightbox" style="display: none; position: fixed; inset: 0px; background: rgba(7, 10, 12, 0.95); z-index: 1000; align-items: center; justify-content: center; cursor: zoom-out;" onclick="document.getElementById('img-lightbox').style.display='none'">
-  <img id="img-lightbox-el" style="max-width:90vw;max-height:90vh;object-fit:contain;border-radius:8px;display:block;" alt="" src="assets/src-3.png">
+<div id="img-lightbox" style="display:none;position:fixed;inset:0;background:rgba(7,10,12,.96);z-index:1000;align-items:center;justify-content:center;">
+  <div id="lb-stage" style="position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:zoom-in;touch-action:none;">
+    <img id="img-lightbox-el" alt="" style="max-width:92vw;max-height:92vh;object-fit:contain;border-radius:8px;display:block;transform-origin:center center;">
+  </div>
+  <div style="position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:2;">
+    <button class="lb-btn" onclick="lbZoom(-1)" aria-label="Zoom out"><i class="fas fa-minus"></i></button>
+    <button class="lb-btn" onclick="lbZoom(1)" aria-label="Zoom in"><i class="fas fa-plus"></i></button>
+    <button class="lb-btn" onclick="lbReset()" aria-label="Actual size"><i class="fas fa-compress"></i></button>
+    <button class="lb-btn" onclick="closeLightbox()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="lb-zoomlabel" style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:10px;font-family:'DM Mono',monospace;color:#6d8597;pointer-events:none;">100%</div>
 </div>
 
 <!-- ══════════════════ TOOLS ══════════════════════════════════════════════ -->
@@ -806,6 +940,11 @@ The days of forgetting is now in the past! all to be done is just go through the
       <div style="margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--tb);">
         <label class="afl">Upload CV / Certificate (PDF or image)</label>
         <input type="file" id="cv-pdf-upload" accept=".pdf,.png,.jpg,.jpeg,.webp" onchange="handleCVUpload(event)" style="background:none;border:1px dashed rgba(157,181,197,.2);padding:.35rem;font-size:9px;cursor:pointer;">
+        <label class="afl" style="display:flex;align-items:center;gap:6px;margin:.6rem 0 .2rem;cursor:pointer;">
+          <input type="checkbox" id="hd-dl-on" checked style="width:auto;margin:0;cursor:pointer;" onchange="toggleDownloads()">
+          Show download buttons
+        </label>
+        <div style="font-size:9px;color:#35505e;line-height:1.6;margin-bottom:.4rem;">Turns the Download buttons on the CV and the project files on or off for visitors.</div>
         <div id="cv-docs-admin" style="margin-top:.5rem;font-size:9px;font-family:'DM Mono',monospace;color:#3d5a68;"><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px solid var(--tb);">Screenshot 2026-09-28 102754.png<button onclick="removeCVDoc(0)" style="background:none;border:none;color:#35505e;cursor:pointer;font-size:8px;"><i class="fas fa-times"></i></button></div><div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px solid var(--tb);">Screenshot 2026-09-28 102827.png<button onclick="removeCVDoc(1)" style="background:none;border:none;color:#35505e;cursor:pointer;font-size:8px;"><i class="fas fa-times"></i></button></div></div>
       </div>
     </div>
@@ -1226,7 +1365,17 @@ function stopLiveSync(){
 function onVis(){ if(!document.hidden) checkForUpdates(); }  // catch up on return
 
 // ── HERO EXPAND ON SCROLL UP ───────────────────────────────────────────────
+// The hero and the About board no longer resize while you scroll. Changing
+// min-height mid-scroll relaid out the whole page on every direction change,
+// which is what made the site feel like it was bouncing. Kept as a no-op so
+// any stale compact class from an earlier visit is cleared.
 function initHeroScroll(){
+  const hero=document.getElementById('port-hero');
+  const desc=document.getElementById('port-desc');
+  if(hero)hero.classList.remove('hero-compact');
+  if(desc)desc.classList.remove('desc-compact');
+}
+function _retiredHeroScroll(){
   const hero=document.getElementById('port-hero');
   const page=document.getElementById('page-portfolio');
   const desc=document.getElementById('port-desc');
@@ -1353,6 +1502,36 @@ function previewDesc(){
 }
 
 // Fade/slide the board in the first time it scrolls into view.
+// ── iOS paint flush ────────────────────────────────────────────────────────
+// Belt and braces for the ghosting bug: once the hero or the description board
+// has finished changing height, ask the scroller to repaint itself. Toggling
+// opacity by a thousandth is invisible but forces WebKit to redraw the layer,
+// clearing any tile it failed to invalidate during the scroll.
+function flushScrollPaint(){
+  const page=document.getElementById('page-portfolio');
+  if(!page)return;
+  if(flushScrollPaint._q)return;
+  flushScrollPaint._q=true;
+  requestAnimationFrame(function(){
+    page.style.opacity='0.999';
+    requestAnimationFrame(function(){
+      page.style.opacity='';
+      flushScrollPaint._q=false;
+    });
+  });
+}
+function initPaintFlush(){
+  const coarse=window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches;
+  if(!coarse)return;               // only phones and tablets need this
+  ['port-hero','port-desc'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('transitionend',function(e){
+      if(e.propertyName==='min-height')flushScrollPaint();
+    });
+  });
+}
+
 function initDescReveal(){
   const d=document.getElementById('port-desc');if(!d)return;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1386,10 +1565,222 @@ function resetDescColor(){
   if(e){e.value=HERO_BLUE;previewDesc();}
 }
 
+// ══ PAGE LAYOUT ═══════════════════════════════════════════════════════════
+// The page is three screen-sized sections. Rather than rewriting deeply nested
+// markup by hand, the existing blocks are moved into position at startup — so
+// every id, every handler and every admin binding survives untouched. If this
+// never runs, the page still works in its old single-column order.
+function buildLayout(){
+  const hero=document.getElementById('port-hero');
+  const notice=document.getElementById('notice-board-wrap');
+  const about=document.getElementById('port-desc');
+  const filters=document.getElementById('port-filter-bar');
+  const strip=document.getElementById('port-scroll-wrap');
+  const cvGrid=document.getElementById('cv-preview-grid');
+  if(!hero||!filters||!strip||!cvGrid)return;
+  if(document.getElementById('sec-work'))return;      // already built
+
+  // Hero fills the screen; the updates bar rides at its foot.
+  hero.classList.add('vsec');
+  const kids=Array.prototype.slice.call(hero.children);
+  for(let i=0;i<kids.length;i++){
+    if(kids[i].id!=='port-hero-overlay'&&kids[i].id!=='notice-board-wrap'){
+      kids[i].id='port-hero-inner';break;
+    }
+  }
+  if(notice)hero.appendChild(notice);
+
+  if(about)about.classList.add('vsec');
+
+  // Projects and CV share the third screen.
+  const sec=document.createElement('section');
+  sec.id='sec-work';sec.className='vsec';
+  const left=document.createElement('div');left.id='work-left';
+  const right=document.createElement('div');right.id='work-right';
+  sec.appendChild(left);sec.appendChild(right);
+  filters.parentNode.insertBefore(sec,filters);
+  left.appendChild(filters);
+  left.appendChild(strip);
+
+  // The strip used to fade at its right edge; vertically that belongs at the
+  // bottom, which the stylesheet now draws.
+  Array.prototype.slice.call(strip.children).forEach(function(c){
+    if(c.id!=='port-grid')c.style.display='none';
+  });
+
+  const cvCol=cvGrid.firstElementChild;
+  if(cvCol)right.appendChild(cvCol);
+  cvGrid.style.gridTemplateColumns='minmax(0,1fr)';
+
+  // Whatever is left below keeps its natural height.
+  let tail=cvGrid.parentNode;
+  if(tail&&!tail.id)tail.id='port-tail';
+}
+
+// ══ PROJECT COLUMN: scrolls down, then eases back up ══════════════════════
+let _ppDir=1,_ppPauseUntil=0,_ppHoldUntil=0,_ppVisible=false,_ppRaf=null;
+function initProjectAutoScroll(){
+  const grid=document.getElementById('port-grid');
+  if(!grid||_ppRaf)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+
+  const SPEED=34;          // px per second (frame-rate independent)
+  const HOLD=1500;         // ms spent still at each end
+  const NUDGE=2600;        // ms of quiet after the visitor touches it
+
+  const pause=function(){_ppPauseUntil=Date.now()+NUDGE;};
+  ['pointerdown','pointerenter','wheel','touchstart','focusin'].forEach(function(ev){
+    grid.addEventListener(ev,pause,{passive:true});
+  });
+
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){_ppVisible=e.isIntersecting;});
+    },{threshold:.2}).observe(grid);
+  } else {_ppVisible=true;}
+
+  // scrollTop snaps to whole pixels, so a third of a pixel per frame would be
+  // thrown away every time. The real position is kept here as a float and
+  // written out once it has moved far enough to count.
+  let pos=grid.scrollTop;
+  grid.addEventListener('scroll',function(){
+    if(Math.abs(grid.scrollTop-pos)>2)pos=grid.scrollTop;   // visitor took over
+  },{passive:true});
+
+  let last=0;
+  function step(ts){
+    _ppRaf=requestAnimationFrame(step);
+    const max=grid.scrollHeight-grid.clientHeight;
+    if(!last){last=ts;return;}
+    const dt=Math.min(64,ts-last);
+    last=ts;
+    if(max<=4||!_ppVisible||document.hidden)return;
+    const now=Date.now();
+    if(now<_ppPauseUntil||now<_ppHoldUntil)return;
+    // Ease down to a crawl approaching either end, so the turn is a glide
+    // rather than a bounce off the stop.
+    const edge=Math.min(pos,max-pos);
+    const ease=Math.max(.3,Math.min(1,edge/130));
+    pos+=SPEED*ease*_ppDir*dt/1000;
+    if(pos>=max){pos=max;_ppDir=-1;_ppHoldUntil=now+HOLD;}
+    else if(pos<=0){pos=0;_ppDir=1;_ppHoldUntil=now+HOLD;}
+    grid.scrollTop=pos;
+  }
+  _ppRaf=requestAnimationFrame(step);
+}
+
+// ══ DOWNLOAD BUTTONS ══════════════════════════════════════════════════════
+function applyDownloads(){
+  const on=SD.cvDownload!==false;
+  const hide=on?'':'none';
+  ['cv-dl-link-main','cv-dl-link-modal'].forEach(function(id){
+    const e=document.getElementById(id);if(e)e.style.display=hide;
+  });
+  document.querySelectorAll('a[download]').forEach(function(a){a.style.display=hide;});
+}
+function toggleDownloads(){
+  const c=document.getElementById('hd-dl-on');
+  SD.cvDownload=c?c.checked:true;
+  applyDownloads();saveSD();
+  adminMsg('Download buttons '+(SD.cvDownload?'shown':'hidden'));
+}
+
+// ══ LIGHTBOX WITH ZOOM ════════════════════════════════════════════════════
+let _lbScale=1,_lbX=0,_lbY=0,_lbDrag=null,_lbPinch=null;
+function lbApply(){
+  const el=document.getElementById('img-lightbox-el');if(!el)return;
+  el.style.transform='translate('+_lbX.toFixed(1)+'px,'+_lbY.toFixed(1)+'px) scale('+_lbScale.toFixed(3)+')';
+  const lab=document.getElementById('lb-zoomlabel');
+  if(lab)lab.textContent=Math.round(_lbScale*100)+'%';
+  const stage=document.getElementById('lb-stage');
+  if(stage)stage.style.cursor=_lbScale>1?'grab':'zoom-in';
+}
+function lbSet(sc){
+  _lbScale=Math.max(1,Math.min(8,sc));
+  if(_lbScale<=1.001){_lbScale=1;_lbX=0;_lbY=0;}
+  lbApply();
+}
+function lbZoom(dir){lbSet(_lbScale*(dir>0?1.45:1/1.45));}
+function lbReset(){lbSet(1);}
+function closeLightbox(){
+  const lb=document.getElementById('img-lightbox');
+  if(lb)lb.style.display='none';
+  lbReset();
+}
+function openLightbox(src){
+  const lb=document.getElementById('img-lightbox');
+  const el=document.getElementById('img-lightbox-el');
+  if(!lb||!el)return;
+  el.src=src;lb.style.display='flex';lbReset();
+}
+function initLightbox(){
+  const stage=document.getElementById('lb-stage');
+  if(!stage)return;
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();lbSet(_lbScale*(e.deltaY<0?1.12:1/1.12));
+  },{passive:false});
+  stage.addEventListener('dblclick',function(e){
+    e.preventDefault();lbSet(_lbScale>1?1:2.5);
+  });
+  stage.addEventListener('pointerdown',function(e){
+    if(_lbScale<=1)return;
+    _lbDrag={x:e.clientX-_lbX,y:e.clientY-_lbY};
+    stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!_lbDrag)return;
+    _lbX=e.clientX-_lbDrag.x;_lbY=e.clientY-_lbDrag.y;lbApply();
+  });
+  const end=function(){_lbDrag=null;lbApply();};
+  stage.addEventListener('pointerup',end);
+  stage.addEventListener('pointercancel',end);
+  // Tap the backdrop (not the picture) to close
+  stage.addEventListener('click',function(e){
+    if(e.target===stage&&_lbScale===1)closeLightbox();
+  });
+  // Pinch
+  stage.addEventListener('touchmove',function(e){
+    if(e.touches.length!==2)return;
+    e.preventDefault();
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                       e.touches[0].clientY-e.touches[1].clientY);
+    if(_lbPinch)lbSet(_lbScale*(d/_lbPinch));
+    _lbPinch=d;
+  },{passive:false});
+  stage.addEventListener('touchend',function(){_lbPinch=null;});
+  document.addEventListener('keydown',function(e){
+    const lb=document.getElementById('img-lightbox');
+    if(!lb||lb.style.display==='none')return;
+    if(e.key==='Escape')closeLightbox();
+    else if(e.key==='+'||e.key==='=')lbZoom(1);
+    else if(e.key==='-')lbZoom(-1);
+    else if(e.key==='0')lbReset();
+  });
+}
+
+// One screen means the height of the scrolling area, not of the window — the
+// top bar sits above it. Recomputed on resize so a phone's address bar
+// sliding away does not leave the sections the wrong size.
+function sizeSections(){
+  const page=document.getElementById('page-portfolio');
+  if(!page)return;
+  const h=page.clientHeight;
+  if(h>120)document.documentElement.style.setProperty('--vsec-h',h+'px');
+}
+
+function buildLayoutAndExtras(){
+  buildLayout();sizeSections();initProjectAutoScroll();initLightbox();applyDownloads();
+  let t=null;
+  const onResize=function(){clearTimeout(t);t=setTimeout(sizeSections,120);};
+  window.addEventListener('resize',onResize);
+  window.addEventListener('orientationchange',onResize);
+}
+
 function refreshPortfolioViews(){
   try{
     renderPortfolio();renderFilterBar();renderCV();renderCVDocs();
-    renderCVPreview();renderHeroBg();renderHero();renderDesc();initNoticeTicker();
+    renderCVPreview();renderHeroBg();renderHero();renderDesc();
+    buildLayout();applyDownloads();initNoticeTicker();
   }catch(e){}
 }
 
@@ -1418,7 +1809,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   // Each step is isolated: if one render throws (a missing CDN, a bad image)
   // the others — and the scroll animation — still run.
   [renderPortfolio,renderFilterBar,renderCV,renderCVDocs,renderCVPreview,
-   renderHeroBg,renderHero,renderDesc,initHeroScroll,initDescReveal]
+   renderHeroBg,renderHero,renderDesc,buildLayoutAndExtras,
+   initHeroScroll,initDescReveal,initPaintFlush]
     .forEach(function(fn){ try{ fn(); }catch(e){ console.warn('render '+(fn.name||'?')+':',e); } });
   const tt=document.getElementById('topbar-title');
   const pt=document.getElementById('portfolio-title');
@@ -1721,7 +2113,7 @@ function initVisitorCount(){
 }
 
 // ── NOTICE TICKER ──────────────────────────────────────────────────────────
-let _tickerInterval=null;
+let _tickerInterval=null,_tickerRaf=null,_tickerLast=0,_tickerPaused=false;
 let _tickerPos=0;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
@@ -1751,19 +2143,39 @@ async function initNoticeTicker(){
   startTicker();
   const outer=document.getElementById('notice-outer');
   if(outer){
-    outer.addEventListener('mouseenter',function(){clearInterval(_tickerInterval);});
-    outer.addEventListener('mouseleave',startTicker);
+    outer.addEventListener('mouseenter',function(){_tickerPaused=true;});
+    outer.addEventListener('mouseleave',function(){_tickerPaused=false;});
   }
 }
+function stopTicker(){
+  clearInterval(_tickerInterval);_tickerInterval=null;
+  if(_tickerRaf)cancelAnimationFrame(_tickerRaf);
+  _tickerRaf=null;
+}
 function startTicker(){
-  clearInterval(_tickerInterval);
-  _tickerInterval=setInterval(()=>{
-    const ticker=document.getElementById('notice-ticker');if(!ticker)return;
-    _tickerPos+=0.5;
+  // Was a 20ms setInterval nudging the transform by half a pixel — it ran even
+  // with the tab hidden and never lined up with the display's refresh. This is
+  // frame-timed and distance is measured in pixels per second, so it moves at
+  // the same speed on any screen. The items travel to the RIGHT.
+  stopTicker();
+  const SPEED=34;                       // px per second
+  _tickerLast=0;
+  function frame(ts){
+    _tickerRaf=requestAnimationFrame(frame);
+    const ticker=document.getElementById('notice-ticker');
+    if(!ticker)return;
+    if(!_tickerLast){_tickerLast=ts;return;}
+    const dt=Math.min(64,ts-_tickerLast);
+    _tickerLast=ts;
+    if(_tickerPaused||document.hidden)return;
     const halfW=ticker.scrollWidth/2;
-    if(_tickerPos>=halfW)_tickerPos=0;
-    ticker.style.transform=`translateX(-${_tickerPos}px)`;
-  },20);
+    if(halfW<=0)return;
+    if(_tickerPos<=0)_tickerPos=halfW;
+    _tickerPos-=SPEED*dt/1000;
+    if(_tickerPos<=0)_tickerPos=halfW;
+    ticker.style.transform='translate3d(-'+_tickerPos.toFixed(1)+'px,0,0)';
+  }
+  _tickerRaf=requestAnimationFrame(frame);
 }
 async function fetchNoticeItems(){
   const items=[];
@@ -1938,7 +2350,7 @@ function renderPortfolio(){
   SD.projects.forEach((p,i)=>{
     const d=document.createElement('div');
     d.className='pcrd fi';d.dataset.type=p.type;
-    d.style.minWidth='260px';d.style.maxWidth='280px';d.style.flexShrink='0';
+    // width comes from the grid now
     // Media thumbnail: video > image > placeholder
     let mediaHtml;
     if(p.video){
@@ -1947,7 +2359,11 @@ function renderPortfolio(){
         <div style="position:absolute;width:36px;height:36px;background:rgba(157,181,197,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;"><i class="fas fa-play" style="color:#0f1214;font-size:13px;margin-left:2px;"></i></div>
       </div>`;
     } else if(p.img){
-      mediaHtml=`<img class="port-img" src="${p.img}" alt="${p.title}" onclick="event.stopPropagation();openLightbox('${p.img.replace(/'/g,"\\'")}')">`;
+      const zsrc=p.img.replace(/'/g,"\\'");
+      mediaHtml=`<div class="port-img-box">
+        <img class="port-img" loading="lazy" decoding="async" src="${p.img}" alt="${p.title}" onclick="event.stopPropagation();openLightbox('${zsrc}')">
+        <button class="port-zoom" aria-label="Zoom image" title="Zoom" onclick="event.stopPropagation();openLightbox('${zsrc}')"><i class="fas fa-magnifying-glass-plus"></i></button>
+      </div>`;
     } else {
       mediaHtml=`<div class="port-img-placeholder"><i class="fas fa-image" style="margin-right:5px;"></i>No media</div>`;
     }
@@ -1955,7 +2371,7 @@ function renderPortfolio(){
       ${mediaHtml}
       <div class="ptype">${p.type}${p.video?` <i class="fas fa-film" style="font-size:8px;margin-left:4px;opacity:.6;"></i>`:''}</div>
       <div style="font-size:.95rem;font-weight:600;color:#cfe0ea;margin-bottom:.4rem;letter-spacing:-.01em;">${p.title}</div>
-      <div style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">${p.desc}</div>
+      <div class="pdesc" style="font-size:.78rem;color:#35505e;line-height:1.65;flex:1;margin-bottom:.75rem;">${p.desc}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.65rem;">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join('')}</div>
       <div style="display:flex;align-items:center;gap:4px;font-size:9px;font-family:'DM Mono',monospace;color:var(--tp);">${p.video?'Watch video':'View project'} <i class="fas fa-arrow-right" style="font-size:8px;"></i></div>`;
     d.onclick=()=>p.appLink?window.open('out-of-service.html?tool=WRKASSIST','_blank'):openProjectModal(p);
@@ -1982,11 +2398,7 @@ function filterPort(type,el){
   setTimeout(initProjectScroll,50);
 }
 
-function openLightbox(src){
-  const lb=document.getElementById('img-lightbox');
-  const el=document.getElementById('img-lightbox-el');
-  el.src=src;lb.style.display='flex';
-}
+
 
 function openProjectModal(p){
   document.getElementById('proj-modal-type').textContent=p.type.toUpperCase();
@@ -2193,6 +2605,7 @@ function populateAdmin(){
     set('hd-hero-eyebrow',h.eyebrow);set('hd-hero-title',h.title);
     set('hd-hero-color',h.color);set('hd-hero-size',h.size);set('hd-hero-sub',h.sub);
     const on=document.getElementById('hd-desc-on');if(on)on.checked=d.on;
+    const dl=document.getElementById('hd-dl-on');if(dl)dl.checked=SD.cvDownload!==false;
     set('hd-desc-eyebrow',d.eyebrow);set('hd-desc-title',d.title);
     set('hd-desc-color',d.color);set('hd-desc-size',d.size);
     set('hd-desc-body',d.body);set('hd-desc-sub',d.sub);
